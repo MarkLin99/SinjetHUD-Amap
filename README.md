@@ -35,6 +35,22 @@ python tools/gen_nav.py out.log
 
 `dvm.py` 需要一个 `baksmali` 反编译出的 `HudFrame.smali` 才能演示，输入请自备。
 
+## 安装与使用
+
+> ⚠️ 仅供个人学习测试，**请勿商业分发**。改版 APK 内含第三方资源，风险自担。
+
+### 安装
+1. 从本仓库 `dist/`（或 GitHub Releases）下载 APK。
+2. 传到 Android 手机，允许「未知来源」安装。
+
+### 使用
+1. 打开 carassist，按提示授予「通知使用权 / 前台服务」。
+2. 打开高德地图开始导航（或"模拟导航"），carassist 会自动连接 HUD 并推送数据。
+3. HUD 显示转向图标 / 距离 / 车道 / 限速 / 电子眼等。
+
+### 依赖
+- HUD 固件 201012；高德地图 App；HUD←蓝牙→手机。
+
 ## 许可
 
 - **代码**（`tools/`）：MIT，见 [LICENSE](LICENSE)。

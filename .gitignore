@@ -1,5 +1,6 @@
 # ==== 禁止提交任何厂商二进制 / 素材 / 敏感数据 ====
 *.apk
+!dist/carassist-hud-a33.apk
 *.apk.*
 *.pak
 *.so
@@ -30,7 +31,6 @@ verify-*/
 __pycache__/
 *.pyc
 build/
-dist/
 *.apk.aligned
 *.apk.unsigned
 unsigned.apk
