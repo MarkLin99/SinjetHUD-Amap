@@ -35,6 +35,11 @@ python tools/gen_nav.py out.log
 
 `dvm.py` 需要一个 `baksmali` 反编译出的 `HudFrame.smali` 才能演示，输入请自备。
 
+## 下载
+
+- **最新 APK**：[`dist/carassist-hud-a33.apk`](dist/carassist-hud-a33.apk)（约 50MB，2026-12-13 构建）
+- 也可到仓库右侧 **Releases** 页面下载（如已发布）。
+
 ## 安装与使用
 
 > ⚠️ 仅供个人学习测试，**请勿商业分发**。改版 APK 内含第三方资源，风险自担。
