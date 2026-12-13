@@ -1,0 +1,41 @@
+# ==== 禁止提交任何厂商二进制 / 素材 / 敏感数据 ====
+*.apk
+*.apk.*
+*.pak
+*.so
+*.dex
+*.odex
+*.jar
+*.aar
+
+# 日志（含 GPS 坐标/路线/隐私）
+*.log
+*.logcat
+probe*.log
+
+# 密钥
+*.keystore
+*.jks
+*.p12
+*.pfx
+
+# 目录
+tmp/
+backups/
+backup-*/
+verify_smali/
+verify-*/
+
+# 构建产物 / 缓存
+__pycache__/
+*.pyc
+build/
+dist/
+*.apk.aligned
+*.apk.unsigned
+unsigned.apk
+aligned.apk
+
+# OS
+.DS_Store
+Thumbs.db
