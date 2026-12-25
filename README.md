@@ -111,7 +111,7 @@ carassist-hud-bridge/
 │   └── slim/                 # 2026-12-25 精简版构建脚本与 Java 桩源码
 ├── docs/slim/                # 精简版复检 / 真机崩溃 / 模拟报告
 └── dist/                     # 自编译测试 APK（见 Releases）
-    └── carassist-hud-a33.apk
+    └── carassist-LinkSDK-a36.apk
     └── carassist-LinkSDK-slim6.apk
 ```
 
@@ -122,7 +122,8 @@ carassist-hud-bridge/
 - **精简版 APK（推荐）**：[`dist/carassist-LinkSDK-slim6.apk`](dist/carassist-LinkSDK-slim6.apk)（6,253,787 B，2026-12-25 构建；SHA-256 `1d21ff80…85858`）
   - 52.7 MB → 6.25 MB（−88.1%）：删内置高德 SDK / 百度语音与导航 SDK / 讯飞 / neonui，车况语音改系统 `TextToSpeech`，首页高德/百度死卡片隐藏，关闭 `probe.log` 落盘，修 `HandlerThread.quitSafely()` 真机崩溃
   - 与 a35 同包名、同签名、同 versionCode，可直接覆盖安装；**仅个人研究，勿分发**
-- **完整版 APK**：[`dist/carassist-hud-a33.apk`](dist/carassist-hud-a33.apk)（约 50MB，2026-12-13 构建）
+- **完整版 APK**：[`dist/carassist-LinkSDK-a36.apk`](dist/carassist-LinkSDK-a36.apk)（约 50MB，2026-12-25 构建；SHA-256 `0fcb5530…8f91`）
+  - 在 a35 基础上仅修 `HandlerThread.quitSafely()` → `quit()`（华为 Android 12 真机 `NoSuchMethodError` 崩溃），其余功能/资源/图标与原包完全一致
 - 或到仓库 **Releases** 页面下载正式发布版：见 `v1.0` 的 Assets。
 
 > APK 为个人自测包，仅供个人测试。
@@ -202,6 +203,11 @@ python tools/gen_nav.py out.log                 # 生成 probe.log 格式的合�
 
 ## 版本历史
 
+### v1.2（2026-12-25）· 完整版 a36 崩溃修复
+- 仅改 `CarAssistService.onDestroy`：`quitSafely()` → `quit()`（a35 在华为 Android12 上必崩）
+- 5453/5454 个类与原 a35 逐字节一致；golden 4/4 0 diff；verify 6/0
+- 附 `dist/carassist-LinkSDK-a36.apk`
+
 ### v1.1（2026-12-25）· 精简版
 - 从 a35 精简：52.7 MB → 6.25 MB（−88.1%），保留导航 HUD 主链路 / OBD / 车况 6 类 / 车门浮层 / 车速仪表页 / 胎压页与配对
 - 语音：百度语音 → Android 系统 `TextToSpeech`（车况 6 类：门/手刹/安全带/水温/电压/胎压）
@@ -214,7 +220,7 @@ python tools/gen_nav.py out.log                 # 生成 probe.log 格式的合�
 - 限速只随「电子眼播报」下发（普通限速不再显示/蜂鸣）
 - 路口距离：修正外推 bug + 20m 偏移，到路口 ≈ 0、250ms 平滑
 - 图标映射重定义：环岛进/出、右掉头、特殊直行、桥
-- 附 `dist/carassist-hud-a33.apk`
+- 附 `dist/carassist-hud-a33.apk`（已被 a36 替代）
 
 ---
 
@@ -225,9 +231,6 @@ A：涉及第三方版权与隐私（含 GPS/路线），故不入库。仓库�
 
 **Q：没有真机怎么验证？**
 A：用 `tools/dvm.py` 直接跑反编译产物 + `gen_nav.py` 合成数据，覆盖大多数逻辑边界。
-
-**Q：HUD 的环岛出口能显示"第几个口"吗？**
-A：201012 固件没有带数字的环岛出口图标，无法显示数字；需 R1/201013 固件的相关图标（本仓库不含）。
 
 ---
 
