@@ -31,7 +31,7 @@
 ## ⚠️ 免责声明
 
 - 本项目**仅供个人学习与研究**。
-- **代码库不含任何厂商二进制/素材**（APK、PAK、SO、DEX、图标、日志、密钥均不入库）；`dist/` 内 APK 为**自编译测试包**，仅供自测，请勿商业分发。
+- **代码库不含任何厂商二进制/素材**（PAK、SO、DEX、图标、日志、密钥均不入库）；`dist/` 内 APK 为**基于原包改版的个人自测包**，仅供个人学习与研究，请勿商业分发或二次传播。
 - **不提供、也不鼓励**对任何 App 的破解、改版、传播；请遵守当地法律与各厂商服务条款。
 - 与高德（Amap）、carassist 及任何硬件厂商**无关**，未获授权或背书；风险自负。
 - 文中所有字段/图标语义均为**观察与推断**，可能与官方实现不一致，仅供参考。
@@ -107,19 +107,25 @@ carassist-hud-bridge/
 │   ├── analyze_t4.py         # 导航日志 type4/距离时间序列分析
 │   ├── analyze_junction.py   # 路口换段/距离残留分析
 │   ├── analyze_speed_dt.py   # 按车速分组统计帧间隔
-│   └── gen_nav.py            # 合成导航数据（probe.log 格式）
+│   ├── gen_nav.py            # 合成导航数据（probe.log 格式）
+│   └── slim/                 # 2026-12-25 精简版构建脚本与 Java 桩源码
+├── docs/slim/                # 精简版复检 / 真机崩溃 / 模拟报告
 └── dist/                     # 自编译测试 APK（见 Releases）
     └── carassist-hud-a33.apk
+    └── carassist-LinkSDK-slim6.apk
 ```
 
 ---
 
 ## 下载
 
-- **最新 APK**：[`dist/carassist-hud-a33.apk`](dist/carassist-hud-a33.apk)（约 50MB，2026-12-13 构建）
+- **精简版 APK（推荐）**：[`dist/carassist-LinkSDK-slim6.apk`](dist/carassist-LinkSDK-slim6.apk)（6,253,787 B，2026-12-25 构建；SHA-256 `1d21ff80…85858`）
+  - 52.7 MB → 6.25 MB（−88.1%）：删内置高德 SDK / 百度语音与导航 SDK / 讯飞 / neonui，车况语音改系统 `TextToSpeech`，首页高德/百度死卡片隐藏，关闭 `probe.log` 落盘，修 `HandlerThread.quitSafely()` 真机崩溃
+  - 与 a35 同包名、同签名、同 versionCode，可直接覆盖安装；**仅个人研究，勿分发**
+- **完整版 APK**：[`dist/carassist-hud-a33.apk`](dist/carassist-hud-a33.apk)（约 50MB，2026-12-13 构建）
 - 或到仓库 **Releases** 页面下载正式发布版：见 `v1.0` 的 Assets。
 
-> APK 为自编译测试包，SHA256 `d9052a9a…`；仅供个人测试。
+> APK 为个人自测包，仅供个人测试。
 
 ---
 
@@ -195,6 +201,14 @@ python tools/gen_nav.py out.log                 # 生成 probe.log 格式的合�
 ---
 
 ## 版本历史
+
+### v1.1（2026-12-25）· 精简版
+- 从 a35 精简：52.7 MB → 6.25 MB（−88.1%），保留导航 HUD 主链路 / OBD / 车况 6 类 / 车门浮层 / 车速仪表页 / 胎压页与配对
+- 语音：百度语音 → Android 系统 `TextToSpeech`（车况 6 类：门/手刹/安全带/水温/电压/胎压）
+- 删内置高德导航、百度语音助手、百度导航、讯飞、neonui；首页「高德导航 / 百度导航」卡片隐藏；关闭 `probe.log` 全量落盘
+- 真机崩溃修复：`HandlerThread.quitSafely()` → `quit()`（华为 Android 12 上 `NoSuchMethodError`）
+- golden 4/4 0 diff、verify 147/0、真机固件 201012 上 HUD 主链路可用
+- 附 `dist/carassist-LinkSDK-slim6.apk`、`tools/slim/`、`docs/slim/`
 
 ### v1.0（2026-12-13）
 - 限速只随「电子眼播报」下发（普通限速不再显示/蜂鸣）
