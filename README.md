@@ -119,12 +119,13 @@ carassist-hud-bridge/
 
 ## 下载
 
-- **精简版 APK（推荐）**：[`dist/carassist-LinkSDK-slim6.apk`](dist/carassist-LinkSDK-slim6.apk)（6,253,787 B，2026-12-25 构建；SHA-256 `1d21ff80…85858`）
-  - 52.7 MB → 6.25 MB（−88.1%）：删内置高德 SDK / 百度语音与导航 SDK / 讯飞 / neonui，车况语音改系统 `TextToSpeech`，首页高德/百度死卡片隐藏，关闭 `probe.log` 落盘，修 `HandlerThread.quitSafely()` 真机崩溃
+- **精简版 APK（推荐）**：[`dist/carassist-LinkSDK-slim8.apk`](dist/carassist-LinkSDK-slim8.apk)（6,253,787 B，2026-12-25 构建；SHA-256 `b4713698…821e492`）
+  - 52.7 MB → 6.25 MB（−88.1%）：删内置高德 SDK / 百度语音与导航 SDK / 讯飞 / neonui，车况语音改系统 `TextToSpeech`，首页高德/百度死卡片隐藏，关闭 `probe.log` 落盘
+  - 真机修复：`HandlerThread.quit()` 签名改 `()Z`（原 `()V` → NoSuchMethodError）；`MainActivity.initAmapWidget` 空布局 NPE → `return-void`
   - 与 a35 同包名、同签名、同 versionCode，可直接覆盖安装；**仅个人研究，勿分发**
-- **完整版 APK**：[`dist/carassist-LinkSDK-a36.apk`](dist/carassist-LinkSDK-a36.apk)（约 50MB，2026-12-25 构建；SHA-256 `0fcb5530…8f91`）
-  - 在 a35 基础上仅修 `HandlerThread.quitSafely()` → `quit()`（华为 Android 12 真机 `NoSuchMethodError` 崩溃），其余功能/资源/图标与原包完全一致
-- 或到仓库 **Releases** 页面下载：[`v1.2`](https://github.com/MarkLin99/SinjetHUD-Amap/releases/tag/v1.2)（含 slim6 精简版 + a36 完整版）。
+- **完整版 APK（有已知问题）**：[`dist/carassist-LinkSDK-a36.apk`](dist/carassist-LinkSDK-a36.apk)（约 50MB，2026-12-25 构建；SHA-256 `0fcb5530…8f91`）
+  - ⚠️ 与 slim6 同病：`HandlerThread.quit()V` 签名错误（应为 `()Z`），`onDestroy` 会 `NoSuchMethodError`，**未修**（待 a37）
+- 或到仓库 **Releases** 页面下载：[`v1.3`](https://github.com/MarkLin99/SinjetHUD-Amap/releases/tag/v1.3)（含 slim8 精简版）。
 
 > APK 为个人自测包，仅供个人测试。
 
@@ -206,8 +207,15 @@ python tools/gen_nav.py out.log                 # 生成 probe.log 格式的合�
 
 ## 版本历史
 
+### v1.3（2026-12-25）· 精简版 slim8：修 quit 签名 + initAmapWidget NPE
+- 真机根因 1：`HandlerThread.quit()V` 签名错（`quit()` 真实签名 `()Z`）→ `NoSuchMethodError` at `CarAssistService.onDestroy:206`（slim3–slim7 都有）→ 改 `quit()Z` + `move-result v0`
+- 真机根因 2：v4 空布局导致 `MainActivity.initAmapWidget` 的 findViewById 返回 null → NPE → `finish()` → 卡启动页 → 整个方法改 `return-void`
+- golden 4/4 0 diff、verify 147/0、replay exceptions=0；真机安装启动进 MainActivity 正常
+- 附 `dist/carassist-LinkSDK-slim8.apk`（sha256 `b4713698…821e492`）
+
 ### v1.2（2026-12-25）· 完整版 a36 崩溃修复
 - 仅改 `CarAssistService.onDestroy`：`quitSafely()` → `quit()`（a35 在华为 Android12 上必崩）
+- ⚠️ 此版修复无效：`quit()V` 返回类型写错（应为 `()Z`），仍崩（见 v1.3）
 - 5453/5454 个类与原 a35 逐字节一致；golden 4/4 0 diff；verify 6/0
 - 附 `dist/carassist-LinkSDK-a36.apk`
 

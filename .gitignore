@@ -2,6 +2,7 @@
 *.apk
 !dist/carassist-LinkSDK-a36.apk
 !dist/carassist-LinkSDK-slim6.apk
+!dist/carassist-LinkSDK-slim8.apk
 *.apk.*
 *.pak
 *.so
