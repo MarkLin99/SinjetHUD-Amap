@@ -124,7 +124,7 @@ carassist-hud-bridge/
   - 与 a35 同包名、同签名、同 versionCode，可直接覆盖安装；**仅个人研究，勿分发**
 - **完整版 APK**：[`dist/carassist-LinkSDK-a36.apk`](dist/carassist-LinkSDK-a36.apk)（约 50MB，2026-12-25 构建；SHA-256 `0fcb5530…8f91`）
   - 在 a35 基础上仅修 `HandlerThread.quitSafely()` → `quit()`（华为 Android 12 真机 `NoSuchMethodError` 崩溃），其余功能/资源/图标与原包完全一致
-- 或到仓库 **Releases** 页面下载：[`v1.2`](https://github.com/linleibing/xinjieHUD/releases/tag/v1.2)（含 slim6 精简版 + a36 完整版）。
+- 或到仓库 **Releases** 页面下载：[`v1.2`](https://github.com/MarkLin99/SinjetHUD-Amap/releases/tag/v1.2)（含 slim6 精简版 + a36 完整版）。
 
 > APK 为个人自测包，仅供个人测试。
 
