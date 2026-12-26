@@ -111,21 +111,22 @@ carassist-hud-bridge/
 │   └── slim/                 # 2026-12-25 精简版构建脚本与 Java 桩源码
 ├── docs/slim/                # 精简版复检 / 真机崩溃 / 模拟报告
 └── dist/                     # 自编译测试 APK（见 Releases）
-    └── carassist-LinkSDK-a36.apk
-    └── carassist-LinkSDK-slim6.apk
+    ├── carassist-LinkSDK-a37.apk
+    ├── carassist-LinkSDK-slim8.apk
+    └── carassist-LinkSDK-slim9.apk
 ```
 
 ---
 
 ## 下载
 
-- **精简版 APK（推荐）**：[`dist/carassist-LinkSDK-slim8.apk`](dist/carassist-LinkSDK-slim8.apk)（6,253,787 B，2026-12-25 构建；SHA-256 `b4713698…821e492`）
-  - 52.7 MB → 6.25 MB（−88.1%）：删内置高德 SDK / 百度语音与导航 SDK / 讯飞 / neonui，车况语音改系统 `TextToSpeech`，首页高德/百度死卡片隐藏，关闭 `probe.log` 落盘
-  - 真机修复：`HandlerThread.quit()` 签名改 `()Z`（原 `()V` → NoSuchMethodError）；`MainActivity.initAmapWidget` 空布局 NPE → `return-void`
-  - 与 a35 同包名、同签名、同 versionCode，可直接覆盖安装；**仅个人研究，勿分发**
+- **精简版 APK（推荐）**：[`dist/carassist-LinkSDK-slim9.apk`](dist/carassist-LinkSDK-slim9.apk)（6,257,883 B，2026-12-26 构建；SHA-256 `21cf0437…827bf32`）
+  - 在 slim8 基础上补齐 `BDVoiceModel.parseAsrResult()`（语音识别结果解析）、`EventManager`（语音事件管理器）、`EventManagerFactory`（事件管理器工厂）的替身接口签名
+  - HUD 主链路 `HudFrame`（HUD 主帧处理类）未改；4 份真实日志仿真结果前后逐字节一致；v1/v2/v3 签名校验通过；**尚未真机验证**
+  - 与 slim8 同包名、同签名、同 versionCode，可直接覆盖安装；**仅个人研究，勿分发**
 - **完整版 APK**：[`dist/carassist-LinkSDK-a37.apk`](dist/carassist-LinkSDK-a37.apk)（52,691,650 B，2026-12-25 构建；SHA-256 `0269ce06…242c9d48`）
   - 在 a36 基础上仅修 `HandlerThread.quit()V` → `quit()Z` + `move-result v0`（同 slim8 的签名修复），其余功能/资源/图标与原包完全一致
-- 或到仓库 **Releases** 页面下载：[`v1.4`](https://github.com/MarkLin99/SinjetHUD-Amap/releases/tag/v1.4)（含 slim8 精简版 + a37 完整版）。
+- 或到仓库 **Releases** 页面下载：[`v1.5`](https://github.com/MarkLin99/SinjetHUD-Amap/releases/tag/v1.5)（含 slim9 精简版；a37 完整版见 v1.4）。
 
 > APK 为个人自测包，仅供个人测试。
 
@@ -160,6 +161,7 @@ carassist-hud-bridge/
 | 固件每个图标是什么 | [固件图标语义](docs/固件图标语义-2026-12-13.md) |
 | 高德 IconType 0..54 定义 | [高德IconType定义](docs/高德IconType定义-2026-12-13.md) |
 | PC 上怎么不接真机跑验证 | [脱离真机测试台](docs/脱离真机测试台-Dalvik解释器说明.md) |
+| 精简版本次修复与验证 | [必修与应该修修复说明](docs/slim/精简版-必修与应该修-修复说明-2026-12-26.md) |
 
 ---
 
@@ -206,6 +208,12 @@ python tools/gen_nav.py out.log                 # 生成 probe.log 格式的合�
 ---
 
 ## 版本历史
+
+### v1.5（2026-12-26）· 精简版 slim9：补齐替身接口签名
+- 恢复 `BDVoiceModel.parseAsrResult()` 为静态方法（语音识别结果解析），并补齐 `EventManager`（语音事件管理器）/ `EventManagerFactory`（事件管理器工厂）的接口签名
+- HUD 主链路 `HudFrame` 未改；4 份真实日志仿真、8 个结果文件与修复前逐字节一致
+- `--mode release` 构建及 v1/v2/v3 签名校验通过；尚未真机验证
+- 附 `dist/carassist-LinkSDK-slim9.apk`（sha256 `21cf0437…827bf32`）
 
 ### v1.4（2026-12-25）· 完整版 a37：修 quit() 签名
 - a36 同病（`quit()V` 应为 `quit()Z`）→ 同一处改 `quit()Z` + `move-result v0`
