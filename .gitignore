@@ -4,6 +4,8 @@
 !dist/carassist-LinkSDK-slim6.apk
 !dist/carassist-LinkSDK-slim8.apk
 !dist/carassist-LinkSDK-a37.apk
+!dist/carassist-LinkSDK-a39.apk
+!dist/carassist-LinkSDK-slim10.apk
 *.apk.*
 *.pak
 *.so

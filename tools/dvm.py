@@ -156,6 +156,31 @@ def parse_smali(path):
     return cls
 
 
+def _strip_inline_comment(s):
+    """去掉行尾注释：只在字符串外、且 # 位于行首或空白之后才截断。"""
+    out = []
+    in_str = False
+    esc = False
+    for i, ch in enumerate(s):
+        if in_str:
+            out.append(ch)
+            if esc:
+                esc = False
+            elif ch == "\\":
+                esc = True
+            elif ch == '"':
+                in_str = False
+            continue
+        if ch == '"':
+            in_str = True
+            out.append(ch)
+            continue
+        if ch == "#" and (i == 0 or s[i - 1].isspace()):
+            break
+        out.append(ch)
+    return "".join(out).rstrip()
+
+
 def _build_method(meth, raw):
     # 第一遍：收集标签、.registers、.catch、指令
     instrs = []
@@ -163,7 +188,7 @@ def _build_method(meth, raw):
     trys = []
     regs = 0
     for r in raw:
-        s = r.strip()
+        s = _strip_inline_comment(r.strip())
         if not s or s.startswith("#"):
             continue
         if s.startswith(".registers"):
@@ -205,7 +230,7 @@ def _build_method(meth, raw):
     instrs2 = []
     labels2 = {}
     for r in raw:
-        s = r.strip()
+        s = _strip_inline_comment(r.strip())
         if not s or s.startswith("#"):
             continue
         # 所有以 . 开头的（.registers/.locals/.catch/.line/.packed-switch/.end packed-switch/.array-data 等）都跳过
@@ -232,7 +257,7 @@ def _build_method(meth, raw):
     # 解析 packed-switch 数据块
     meth.switches = {}
     for idx, r in enumerate(raw):
-        s = r.strip()
+        s = _strip_inline_comment(r.strip())
         if s.startswith(".packed-switch"):
             first = int(s.split()[1], 0)
             # 后续 :label 行
