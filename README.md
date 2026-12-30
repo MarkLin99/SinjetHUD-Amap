@@ -8,22 +8,23 @@
 
 ---
 
-## 一、最新版本（2026-12-27）
+## 一、最新版本（2026-12-30）
 
 | 版本 | 文件 | 大小 | SHA-256（文件校验值） | 说明 |
 |---|---|---|---|---|
-| 完整版 a39 | [`dist/carassist-LinkSDK-a39.apk`](dist/carassist-LinkSDK-a39.apk) | 52,691,650 字节 | `c9daeba54eabc092c3499d53ac634dc1ea59c4b9238900d99cc3a59c2d89d5c8` | 原功能全部保留，只替换 `classes.dex` |
-| 精简版 slim10 | [`dist/carassist-LinkSDK-slim10.apk`](dist/carassist-LinkSDK-slim10.apk) | 6,257,883 字节 | `92fd25c36f6c0de04c7988d9f6e54c666dbdd11c5feabe19b2c19146fe945d0d` | 在原精简版基础上同步全部 HUD 修复 |
+| 完整版 a39 | [`dist/carassist-LinkSDK-a39.apk`](dist/carassist-LinkSDK-a39.apk) | 52,691,650 字节 | `c9daeba54eabc092c3499d53ac634dc1ea59c4b9238900d99cc3a59c2d89d5c8` | 原功能全部保留，只替换 `classes.dex`（v1.6，暂未含 2026-12-30 的 `flush err` 修复） |
+| 精简版 slim12 | [`dist/carassist-LinkSDK-slim12.apk`](dist/carassist-LinkSDK-slim12.apk) | 5,151,381 字节 | `842b09ff88d2831d3bb10944977254aab1be60c6809ccf0e5de04fec9122cb75` | 去内置语音与未使用的 `lib/armeabi/*.so`，含 `flush err` 修复（推荐） |
 
-两个包都只替换了应用字节码 `classes.dex`，其余资源与各自底包（完整版 a37 / 精简版 slim8）逐字节一致；`zipalign`（4 字节对齐）与 `apksigner`（v1、v2、v3 签名）校验通过。
-**状态**：离线复检与真实日志回放全部通过（0 异常），**尚未在手机上安装验证**。
+- **精简版 slim12**：在 slim10 的 `classes.dex`（v1.6）基础上，只修 `SppBluetooth` 两处无参 `Handler()`（改为主线程 Looper）并重新签名；另删除了 8 个 dex 中从未被加载的 `lib/armeabi/*.so`（死重）。除 `classes.dex` 与签名文件外，其余条目与 slim10 逐字节一致；`apksigner` v1/v2/v3 校验通过，证书与 slim10 相同。
+- **完整版 a39**：v1.6 版（图标映射、道路形态、摄像头/限速/服务区等修复），只替换 `classes.dex`，其余与底包 a37 逐字节一致；`zipalign` 与 `apksigner` 校验通过。
+**状态**：slim12 已在 Android 17（API 37.2）x86_64 官方模拟器通过全量 18 份真实日志回放（回调 11774/11774、`flush err`=0、FATAL=0），**尚未在手机上安装验证**；完整版 a39 为 v1.6 离线验证版本。
 
 > GitHub 发布页（Release，含两个附件可直接下载）：<https://github.com/MarkLin99/SinjetHUD-Amap/releases/tag/v1.6>
 
 ### 两个版本怎么选
 
-- **精简版 slim10（推荐）**：约 6.26 MB（原包约 52.7 MB 的 12%）。去掉内置高德/百度语音助手等与 HUD 无关的模块，保留导航 HUD 主链路、车况、车门浮层、车速与胎压等界面。
-- **完整版 a39**：保留原包全部功能，只做导航与 HUD 相关修复。
+- **精简版 slim12（推荐）**：约 5.15 MB（原包约 52.7 MB 的 10%）。去掉内置高德/百度语音助手等与 HUD 无关的模块与 8 个未使用的 `.so`，保留导航 HUD 主链路、车况、车门浮层、车速与胎压等界面，含 `flush err` 修复。
+- **完整版 a39**：保留原包全部功能，只做导航与 HUD 相关修复（v1.6，未含 2026-12-30 的 `Handler` 修复）。
 - 两版同包名、同签名、同 `versionCode`，可直接覆盖安装（以本仓库安装包为准）。
 
 ---
@@ -102,7 +103,16 @@ carassist（手机端服务）  HudFrame 解析各 type → 生成 HUD 帧
 
 ---
 
-## 六、验证情况
+## 六、v1.7 修复（2026-12-30）
+
+1. **`flush err` 根因**：假高德注册后立即从 Binder 线程推首帧：`Link$2.onTransact → HudFrame.parse → HudFrame.flush → ToDeviceCodec → BluetoothModel.getInstance → new SppBluetooth`。`SppBluetooth` 里两处无参 `new Handler()` 要求当前线程有 Looper，Binder 线程没有 → `RuntimeException: Can't create handler inside thread that has not called Looper.prepare()`，被 `HudFrame.flush` 的 `catch Throwable` 吞成 `flush err`。首帧后 `BluetoothModel` 单例已建好，所以每个进程最多出现 1 次。
+2. **修法**：两处改为 `Handler(Looper.getMainLooper())`——`SppBluetooth.<init>` 的 `m_appInitOkHandler` 与 `startConnectTimeoutHandler()` 的 `mHandler`（构造函数 `.registers 4 → 5`）。不改帧解析、图标映射、导航状态逻辑。
+3. **精简版死重 `.so`**：精简版 dex 中没有任何代码加载 8 个 `lib/armeabi/*.so`（`loadLibrary` 0 次），slim11 删除它们并重签（6,257,883 → 5,261,973 字节）；完整版仍依赖这些第三方 32 位库，予以保留。
+4. **验证**（API 37.2 x86_64 模拟器，全量 18 份日志）：18/18 完成、回调 11774/11774、`flush err`=0、FATAL=0、crash 缓冲空；`onStepInfo`/HUD 帧 4835/4835；17/18 份帧序列与旧版逐条一致，r18 少 2 帧是 `ensureNaviOn` 5 秒保护线的边界（约 4.98s 被抑制、5.01s 恢复），非解析错误；T4 映射完全一致。
+
+---
+
+## 七、验证情况（v1.6）
 
 - 针对性验证脚本全部通过：
   - `verify_camera_fix.py`：11 项通过 / 0 失败（摄像头、限速、服务区、13～16 不降级）
@@ -117,16 +127,16 @@ carassist（手机端服务）  HudFrame 解析各 type → 生成 HUD 帧
 
 ---
 
-## 七、仓库结构
+## 八、仓库结构
 
 ```
 carassist-hud-bridge/
 ├── README.md                     本文件
 ├── LICENSE                       代码 MIT，文档 CC BY 4.0
 ├── dist/                         自编译测试安装包（个人研究用）
-│   ├── carassist-LinkSDK-a39.apk      完整版（最新）
-│   ├── carassist-LinkSDK-slim10.apk   精简版（最新）
-│   └── a36 / a37 / slim6 / slim8 / slim9（历史版本）
+│   ├── carassist-LinkSDK-a39.apk      完整版（v1.6）
+│   ├── carassist-LinkSDK-slim12.apk   精简版（最新）
+│   └── a36 / a37 / slim6 / slim8 / slim9 / slim10（历史版本）
 ├── docs/                         研究文档
 │   ├── 固件图标语义-2026-12-13.md
 │   ├── 图标映射-重定义-2026-12-13.md
@@ -147,7 +157,7 @@ carassist-hud-bridge/
 
 ---
 
-## 八、文档索引
+## 九、文档索引
 
 | 想看什么 | 看这份 |
 |---|---|
@@ -156,10 +166,11 @@ carassist-hud-bridge/
 | 如何在电脑上不接真机跑验证 | [`docs/脱离真机测试台-Dalvik解释器说明.md`](docs/脱离真机测试台-Dalvik解释器说明.md) |
 | 图标映射旧方案（历史记录，已过期） | [`docs/图标映射-重定义-2026-12-13.md`](docs/图标映射-重定义-2026-12-13.md) —— **当前映射以本 README 为准** |
 | 精简版必修项与修复说明 | [`docs/slim/精简版-必修与应该修-修复说明-2026-12-26.md`](docs/slim/精简版-必修与应该修-修复说明-2026-12-26.md) |
+| slim12 `flush err` 修复记录（2026-12-30） | [`docs/slim/slim12-flush修复-2026-12-30.md`](docs/slim/slim12-flush修复-2026-12-30.md) |
 
 ---
 
-## 九、常用命令
+## 十、常用命令
 
 ```bash
 python tools/analyze_t4.py probe.log        # type4 帧率 / 距离步长分析
@@ -172,10 +183,11 @@ python tools/gen_nav.py out.log             # 生成 probe.log 格式的合成�
 
 ---
 
-## 十、版本历史
+## 十一、版本历史
 
 | 版本 | 日期 | 内容 |
 |---|---|---|
+| **v1.7** | 2026-12-30 | 精简版 **slim12**：修 `SppBluetooth` 两处无参 `Handler()`（改主线程 Looper），消除 Binder 线程首帧 `flush err`；精简版删掉 8 个未使用的 `lib/armeabi/*.so`（slim11 阶段，体积 6.26 MB → 5.15 MB） |
 | **v1.6** | 2026-12-27 | 完整版 **a39** / 精简版 **slim10**：图标映射整理、未知值沿用上一有效图标、道路形态状态机与 60 秒兜底常量修正、车道箭头越界归一；补齐服务区图标 13 与 13～16 跳过距离降级；承接摄像头/限速通道修复 |
 | v1.5 | 2026-12-26 | 精简版 slim9：补齐 `BDVoiceModel.parseAsrResult`（语音识别结果解析）静态方法与 `EventManager`、`EventManagerFactory`（事件管理器/工厂）替身签名 |
 | v1.4 | 2026-12-25 | 完整版 a37：修 `HandlerThread.quit()` 返回类型（`quit()Z`） |
@@ -186,7 +198,7 @@ python tools/gen_nav.py out.log             # 生成 probe.log 格式的合成�
 
 ---
 
-## 十一、常见问题
+## 十二、常见问题
 
 **问：为什么不开源原包或高德包？**
 答：涉及第三方版权与隐私（含 GPS 坐标与路线），故不入库。仓库只放自研代码、去敏文档与个人改版测试包。
